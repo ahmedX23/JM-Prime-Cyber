@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" fill="none">
+  <rect width="960" height="540" fill="#0b0d10"/>
+  
+  <rect x="48" y="48" width="864" height="444" stroke="#2a3241" stroke-width="2"/>
+  <rect x="96" y="96" width="380" height="348" fill="#151921"/>
+  <rect x="520" y="96" width="344" height="160" stroke="#38bdf8" stroke-width="2"/>
+  <rect x="520" y="284" width="344" height="160" stroke="#f4f6fa" stroke-width="2"/>
+  <text x="130" y="280" fill="#f4f6fa" font-family="sans-serif" font-weight="bold" font-size="32" letter-spacing="4">KINETIX OS</text>
+
+</svg>

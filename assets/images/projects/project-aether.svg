@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" fill="none">
+  <rect width="960" height="540" fill="#0b0d10"/>
+  
+  <rect x="48" y="48" width="864" height="444" stroke="#2a3241" stroke-width="2"/>
+  <rect x="120" y="120" width="720" height="300" stroke="#151921" stroke-width="4"/>
+  <rect x="180" y="170" width="280" height="200" fill="#151921"/>
+  <rect x="500" y="170" width="280" height="200" stroke="#38bdf8" stroke-width="2"/>
+  <text x="540" y="278" fill="#38bdf8" font-family="monospace" font-size="24">AETHER EDU</text>
+
+</svg>
