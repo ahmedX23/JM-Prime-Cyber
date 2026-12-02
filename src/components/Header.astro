@@ -1,0 +1,42 @@
+---
+import { STUDIO_CONFIG } from "../data/site.mjs";
+const { page } = Astro.props;
+---
+<header id="site-header" class="site-header">
+  <div class="container nav-bar">
+    <a href="/" class="site-logo" aria-label={`${STUDIO_CONFIG.brandName} Home`}>
+      <span class="site-logo__mark" aria-hidden="true">JM</span>
+      <span>{STUDIO_CONFIG.brandName}</span>
+    </a>
+
+    <nav aria-label="Primary Navigation">
+      <ul class="nav-links" id="primary-nav-list">
+        {STUDIO_CONFIG.navigation.map((item) => (
+          <li>
+            <a
+              href={item.href}
+              class={`nav-link ${item.id === page ? "active" : ""}`}
+              aria-current={item.id === page ? "page" : undefined}
+            >
+              {item.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+
+    <div class="nav-actions">
+      <a href="/products/" class="btn btn-primary btn-sm">Explore Catalog</a>
+      <button
+        type="button"
+        class="menu-toggle"
+        id="mobile-menu-toggle"
+        aria-expanded="false"
+        aria-controls="primary-nav-list"
+        aria-label="Toggle navigation menu"
+      >
+        <span class="hamburger-bars" aria-hidden="true"></span>
+      </button>
+    </div>
+  </div>
+</header>

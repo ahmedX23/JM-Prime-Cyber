@@ -1,0 +1,25 @@
+---
+const { product } = Astro.props;
+const url = product.url || "#";
+---
+<article class="product-card" data-category={product.category} data-search={`${product.title} ${product.description} ${product.category}`.toLowerCase()}>
+  <a href={url} target="_blank" rel="noopener noreferrer" class="product-card-link-overlay" aria-label={`Open ${product.title}`}>
+    <div class="product-media">
+      <img src={product.image} alt={product.title} loading="lazy" decoding="async" width="800" height="500" />
+      {product.badge && <span class="product-badge">{product.badge}</span>}
+    </div>
+    <div class="product-body">
+      <div class="product-meta">
+        <span class="product-category">{product.category}</span>
+        {product.price && <span class="product-price">{product.price}</span>}
+      </div>
+      <h3 class="product-title">{product.title}</h3>
+      <p class="product-desc">{product.description}</p>
+    </div>
+  </a>
+  <div class="product-footer">
+    <a href={url} target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">
+      Buy Now <span aria-hidden="true">&nearr;</span>
+    </a>
+  </div>
+</article>

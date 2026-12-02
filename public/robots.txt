@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /3d-globe.html
+
+Sitemap: https://jmprimecompany.vercel.app/sitemap-index.xml

@@ -1,0 +1,57 @@
+---
+import Layout from "../layouts/Layout.astro";
+import { studioProjects } from "../data/site.mjs";
+---
+<Layout
+  title="JM Prime Projects — Selected Work & Case Studies"
+  description="Selected software platforms, design systems and digital projects built by JM Prime (Joy Misil Prime), an independent studio from Dhaka."
+  page="projects"
+  path="/projects/"
+>
+  <section class="page-hero">
+    <div class="container">
+      <span class="eyebrow">Studio Archive</span>
+      <h1 class="page-title">Selected Studio Projects</h1>
+      <p class="section-subtitle">
+        An index of internal products, design architectures, and engineering systems developed inside our studio.
+      </p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div id="projects-grid" class="projects-grid">
+        {studioProjects.map((proj) => (
+          <article class="project-card reveal">
+            <div class="project-cover">
+              <img src={proj.image} alt={proj.title} loading="lazy" decoding="async" width="960" height="540" />
+            </div>
+            <div class="project-content">
+              <div class="project-meta"><span>{proj.category}</span><span>{proj.year}</span></div>
+              <h2 class="project-title">{proj.title}</h2>
+              <p class="project-desc">{proj.description}</p>
+              {proj.url && (
+                <div>
+                  <a href={proj.url} target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">Inspect Case Study &nearr;</a>
+                </div>
+              )}
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="border-bottom: none;">
+    <div class="container">
+      <div class="cta-box reveal">
+        <div class="cta-copy">
+          <span class="eyebrow">Collaborate</span>
+          <h2>Have a Technical Product or Platform in Mind?</h2>
+          <p class="section-subtitle">We partner with select organizations on custom web engineering and interface architecture.</p>
+        </div>
+        <a href="/contact/" class="btn btn-primary">Discuss a Project</a>
+      </div>
+    </div>
+  </section>
+</Layout>

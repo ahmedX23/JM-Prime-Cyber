@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>3D Globe</title>
+  <meta name="robots" content="noindex, follow">
+
+  <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
+  <script src="https://unpkg.com/globe.gl@2.32.1/dist/globe.gl.min.js"></script>
+
+  <style>
+    html, body {
+      margin: 0;
+      height: 100%;
+      overflow: hidden;
+      background: #040d21;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+
+    #globe {
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(circle at 50% 50%, #0b1938 0%, #040d21 70%, #020611 100%);
+      cursor: grab;
+    }
+
+    #globe:active {
+      cursor: grabbing;
+    }
+
+    .globe-tooltip {
+      padding: 8px 12px;
+      border: 1px solid rgba(56, 189, 248, 0.5);
+      border-radius: 8px;
+      background: rgba(13, 17, 23, 0.92);
+      color: #e6edf3;
+      font-size: 12px;
+      pointer-events: none;
+    }
+
+    .globe-tooltip strong {
+      display: block;
+      color: #fff;
+      font-size: 13px;
+    }
+
+    .globe-tooltip span {
+      color: #8b949e;
+      font-size: 11px;
+    }
+  </style>
+</head>
+<body>
+  <div id="globe" aria-label="Rotating 3D globe"></div>
+
+  <script>
+    (function () {
+      const container = document.getElementById('globe');
+
+      const CITIES = [
+        { name: 'Dhaka', country: 'Bangladesh', lat: 23.8103, lng: 90.4125, color: '#39d353' },
+        { name: 'San Francisco', country: 'USA', lat: 37.7749, lng: -122.4194, color: '#38bdf8' },
+        { name: 'New York', country: 'USA', lat: 40.7128, lng: -74.006, color: '#38bdf8' },
+        { name: 'London', country: 'UK', lat: 51.5074, lng: -0.1278, color: '#7dd3fc' },
+        { name: 'Berlin', country: 'Germany', lat: 52.52, lng: 13.405, color: '#7dd3fc' },
+        { name: 'Tokyo', country: 'Japan', lat: 35.6762, lng: 139.6503, color: '#38bdf8' },
+        { name: 'Singapore', country: 'Singapore', lat: 1.3521, lng: 103.8198, color: '#39d353' },
+        { name: 'Bangalore', country: 'India', lat: 12.9716, lng: 77.5946, color: '#39d353' },
+        { name: 'Sydney', country: 'Australia', lat: -33.8688, lng: 151.2093, color: '#7dd3fc' },
+        { name: 'Sao Paulo', country: 'Brazil', lat: -23.5505, lng: -46.6333, color: '#38bdf8' },
+        { name: 'Toronto', country: 'Canada', lat: 43.6532, lng: -79.3832, color: '#7dd3fc' },
+        { name: 'Seoul', country: 'South Korea', lat: 37.5665, lng: 126.978, color: '#38bdf8' }
+      ];
+
+      const ARC_COLORS = [
+        ['#38bdf8', '#7dd3fc'],
+        ['#39d353', '#38bdf8'],
+        ['#7dd3fc', '#e0f2fe']
+      ];
+
+      const TEX = 'https://unpkg.com/three-globe@2.31.1/example/img/';
+      const CLOUDS_URL = 'https://raw.githubusercontent.com/turban/webgl-earth/master/images/fair_clouds_4k.png';
+
+      const MAX_PIXEL_RATIO = 1.5;
+      const MAX_ARCS = 8;
+      const ARC_INTERVAL_MS = 2400;
+
+      let arcs = [];
+      let rings = [];
+      let arcTimer = null;
+      let cloudFrame = null;
+      let running = false;
+
+      function makePlaceholderEarth() {
+        const c = document.createElement('canvas');
+        c.width = 512;
+        c.height = 256;
+        const ctx = c.getContext('2d');
+        const g = ctx.createLinearGradient(0, 0, 0, 256);
+        g.addColorStop(0, '#07192c');
+        g.addColorStop(0.5, '#0c355c');
+        g.addColorStop(1, '#07192c');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, 512, 256);
+        return c.toDataURL('image/png');
+      }
+
+      function makeCloudTexture() {
+        const c = document.createElement('canvas');
+        c.width = 512;
+        c.height = 256;
+        const ctx = c.getContext('2d');
+        for (let i = 0; i < 200; i++) {
+          const x = Math.random() * 512;
+          const y = Math.random() * 256;
+          const rx = 12 + Math.random() * 48;
+          const g = ctx.createRadialGradient(x, y, 1, x, y, rx);
+          g.addColorStop(0, 'rgba(255,255,255,0.18)');
+          g.addColorStop(1, 'rgba(255,255,255,0)');
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.ellipse(x, y, rx, rx * 0.3, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        const tex = new THREE.CanvasTexture(c);
+        tex.wrapS = THREE.RepeatWrapping;
+        return tex;
+      }
+
+      async function loadImage(url) {
+        try {
+          const res = await fetch(url, { mode: 'cors' });
+          if (!res.ok) return null;
+          return URL.createObjectURL(await res.blob());
+        } catch (err) {
+          return null;
+        }
+      }
+
+      function textureFromUrl(url, onReady) {
+        const img = new Image();
+        img.onload = () => {
+          const tex = new THREE.Texture(img);
+          tex.needsUpdate = true;
+          onReady(tex);
+        };
+        img.src = url;
+      }
+
+      const globe = Globe()(container)
+        .backgroundColor('rgba(0,0,0,0)')
+        .globeImageUrl(makePlaceholderEarth())
+        .atmosphereColor('#2563eb')
+        .atmosphereAltitude(0.13)
+        .pointsData(CITIES)
+        .pointLat('lat')
+        .pointLng('lng')
+        .pointColor('color')
+        .pointAltitude(0.018)
+        .pointRadius(0.38)
+        .pointLabel(city => `
+          <div class="globe-tooltip">
+            <strong>${city.name}, ${city.country}</strong>
+            <span>Active edge node</span>
+          </div>
+        `)
+        .ringsData([])
+        .ringColor(() => t => `rgba(88, 166, 255, ${1 - t})`)
+        .ringMaxRadius('maxR')
+        .ringPropagationSpeed('speed')
+        .ringRepeatPeriod(1200)
+        .arcsData([])
+        .arcColor('color')
+        .arcAltitudeAutoScale(0.42)
+        .arcStroke(0.55)
+        .arcDashLength(0.45)
+        .arcDashGap(0.25)
+        .arcDashAnimateTime(1800);
+
+      globe.renderer().setPixelRatio(Math.min(window.devicePixelRatio || 1, MAX_PIXEL_RATIO));
+
+      const controls = globe.controls();
+      controls.autoRotate = true;
+      controls.autoRotateSpeed = 2;
+      controls.enablePan = false;
+      controls.enableZoom = false;
+
+      globe.renderer().domElement.style.touchAction = 'pan-y';
+
+      globe.pointOfView({ lat: 22, lng: 68, altitude: 2.15 }, 0);
+
+      const scene = globe.scene();
+      const radius = globe.getGlobeRadius();
+
+      // Balanced lighting: realistic sunlight + subtle dark night side
+      scene.children.filter(o => o.isLight).forEach(l => scene.remove(l));
+      scene.add(new THREE.HemisphereLight(0x64748b, 0x050811, 0.22));
+      scene.add(new THREE.AmbientLight(0x0f172a, 0.16));
+
+      const sun = new THREE.DirectionalLight(0xfffbeb, 1.35);
+      sun.position.set(260, 110, 190);
+      scene.add(sun);
+
+      const rim = new THREE.DirectionalLight(0x1e3a8a, 0.12);
+      rim.position.set(-220, -80, -180);
+      scene.add(rim);
+
+      // Stars
+      const STAR_COUNT = 1200;
+      const starPos = new Float32Array(STAR_COUNT * 3);
+      for (let i = 0; i < STAR_COUNT; i++) {
+        const r = 650 + Math.random() * 750;
+        const theta = Math.random() * Math.PI * 2;
+        const phi = Math.acos(2 * Math.random() - 1);
+        starPos[i * 3] = r * Math.sin(phi) * Math.cos(theta);
+        starPos[i * 3 + 1] = r * Math.sin(phi) * Math.sin(theta);
+        starPos[i * 3 + 2] = r * Math.cos(phi);
+      }
+      const starGeo = new THREE.BufferGeometry();
+      starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+      const stars = new THREE.Points(
+        starGeo,
+        new THREE.PointsMaterial({ size: 1.85, color: 0xdbeafe, transparent: true, opacity: 0.75 })
+      );
+      scene.add(stars);
+
+      // Cloud layer
+      const cloudMat = new THREE.MeshPhongMaterial({
+        map: makeCloudTexture(),
+        transparent: true,
+        opacity: 0.34,
+        depthWrite: false
+      });
+      const clouds = new THREE.Mesh(new THREE.SphereGeometry(radius * 1.012, 48, 48), cloudMat);
+      scene.add(clouds);
+
+      // Subtle Fresnel rim glow
+      const glowMat = new THREE.ShaderMaterial({
+        uniforms: { glowColor: { value: new THREE.Color('#1d4ed8') } },
+        vertexShader: `
+          varying vec3 vNormal;
+          varying vec3 vView;
+          void main() {
+            vNormal = normalize(normalMatrix * normal);
+            vView = normalize((modelViewMatrix * vec4(position, 1.0)).xyz);
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+          }
+        `,
+        fragmentShader: `
+          uniform vec3 glowColor;
+          varying vec3 vNormal;
+          varying vec3 vView;
+          void main() {
+            float intensity = pow(0.56 - dot(vNormal, vView), 3.6);
+            gl_FragColor = vec4(glowColor, 1.0) * clamp(intensity, 0.0, 0.65);
+          }
+        `,
+        blending: THREE.AdditiveBlending,
+        transparent: true,
+        depthWrite: false
+      });
+      scene.add(new THREE.Mesh(new THREE.SphereGeometry(radius * 1.024, 48, 48), glowMat));
+
+      // Swap in the real textures once they arrive.
+      (async function loadTextures() {
+        const [map, bump, water, cloud] = await Promise.all([
+          loadImage(TEX + 'earth-blue-marble.jpg'),
+          loadImage(TEX + 'earth-topology.png'),
+          loadImage(TEX + 'earth-water.png'),
+          loadImage(CLOUDS_URL)
+        ]);
+
+        if (map) globe.globeImageUrl(map);
+        if (bump) globe.bumpImageUrl(bump);
+
+        const mat = globe.globeMaterial();
+        mat.bumpScale = 7.5;
+        mat.specular = new THREE.Color('#273b4f');
+        mat.shininess = 18;
+
+        if (water) {
+          textureFromUrl(water, tex => {
+            mat.specularMap = tex;
+            mat.needsUpdate = true;
+          });
+        }
+        if (cloud) {
+          textureFromUrl(cloud, tex => {
+            cloudMat.map = tex;
+            cloudMat.needsUpdate = true;
+          });
+        }
+      })();
+
+      function pick(list) {
+        return list[Math.floor(Math.random() * list.length)];
+      }
+
+      function spawnArc(from, to) {
+        from = from || pick(CITIES);
+        to = to || pick(CITIES);
+        while (to === from) to = pick(CITIES);
+
+        arcs.push({
+          startLat: from.lat,
+          startLng: from.lng,
+          endLat: to.lat,
+          endLng: to.lng,
+          color: pick(ARC_COLORS)
+        });
+        if (arcs.length > MAX_ARCS) arcs.shift();
+        globe.arcsData([...arcs]);
+
+        rings = [
+          ...rings.slice(-6),
+          { lat: from.lat, lng: from.lng, maxR: 4.5, speed: 2.5 },
+          { lat: to.lat, lng: to.lng, maxR: 5.5, speed: 2.8 }
+        ];
+        globe.ringsData(rings);
+      }
+
+      function driftLayers() {
+        clouds.rotation.y += 0.00045;
+        stars.rotation.y -= 0.00008;
+        cloudFrame = requestAnimationFrame(driftLayers);
+      }
+
+      function start() {
+        if (running) return;
+        running = true;
+        globe.resumeAnimation();
+        driftLayers();
+        arcTimer = setInterval(spawnArc, ARC_INTERVAL_MS);
+      }
+
+      function stop() {
+        if (!running) return;
+        running = false;
+        globe.pauseAnimation();
+        cancelAnimationFrame(cloudFrame);
+        clearInterval(arcTimer);
+      }
+
+      function resize() {
+        globe.width(container.clientWidth);
+        globe.height(container.clientHeight);
+      }
+      window.addEventListener('resize', resize);
+      resize();
+
+      spawnArc(CITIES[0], CITIES[1]);
+      spawnArc(CITIES[3], CITIES[5]);
+      spawnArc(CITIES[0], CITIES[3]);
+
+      let inView = true;
+      new IntersectionObserver(entries => {
+        inView = entries[0].isIntersecting;
+        inView && !document.hidden ? start() : stop();
+      }).observe(container);
+
+      document.addEventListener('visibilitychange', () => {
+        inView && !document.hidden ? start() : stop();
+      });
+
+      start();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+---
+import { STUDIO_CONFIG } from "../data/site.mjs";
+const items = STUDIO_CONFIG.marqueeItems;
+---
+<div id="top-marquee" class="top-marquee" role="region" aria-label="Studio announcements">
+  <div class="marquee-track">
+    {[false, true].map((hidden) => (
+      <div class="marquee-content" aria-hidden={hidden ? "true" : undefined}>
+        {items.map((text) => (
+          <>
+            <span>{text}</span><span class="marquee-dot" aria-hidden="true"></span>
+          </>
+        ))}
+      </div>
+    ))}
+  </div>
+</div>

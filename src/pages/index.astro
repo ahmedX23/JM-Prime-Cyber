@@ -1,0 +1,161 @@
+---
+import Layout from "../layouts/Layout.astro";
+import ProductCard from "../components/ProductCard.astro";
+import { publishedProducts, productCategories, studioServices } from "../data/site.mjs";
+
+const featured = publishedProducts.filter((p) => p.featured).slice(0, 8);
+const items = featured.length ? featured : publishedProducts.slice(0, 8);
+const desc =
+  "JM Prime (Joy Misil Prime) is an independent digital innovation studio from Dhaka, creating recorded courses, UI kits, templates and web engineering.";
+---
+<Layout
+  title="JM Prime (Joy Misil Prime) — Digital Innovation Studio"
+  description={desc}
+  page="home"
+  path="/"
+>
+  <section class="hero">
+    <div class="container hero-grid">
+      <div class="hero-main reveal is-visible">
+        <span class="eyebrow">Independent Digital Innovation Studio</span>
+        <h1 class="hero-title">
+          Building Digital Experiences <span class="accent-word">That Matter.</span>
+        </h1>
+        <p class="hero-lead">
+          JM Prime (Joy Misil Prime) creates digital products, recorded learning experiences, and technology-driven solutions for a better digital future.
+        </p>
+        <div class="hero-cta-group">
+          <a href="/products/" class="btn btn-primary">Explore Products</a>
+          <a href="/about/" class="btn btn-secondary">Discover Our Realm</a>
+        </div>
+      </div>
+      <aside class="hero-globe-panel reveal is-visible" aria-label="Interactive globe">
+        <iframe
+          src="/3d-globe.html"
+          title="JM Prime interactive rotating 3D globe"
+          class="hero-globe-frame"
+          loading="lazy"
+          scrolling="no"
+        ></iframe>
+      </aside>
+    </div>
+  </section>
+
+  <section class="section" id="featured-products">
+    <div class="container">
+      <div class="section-header reveal">
+        <div>
+          <span class="eyebrow">Commercial Releases</span>
+          <h2 class="section-title">Featured Digital Products by JM Prime</h2>
+        </div>
+        <a href="/products/" class="btn btn-secondary btn-sm">View Full Catalog &rarr;</a>
+      </div>
+      <div id="featured-products-grid" class="products-grid">
+        {items.length === 0 ? (
+          <div class="empty-state">
+            <h3>No Featured Releases Available</h3>
+            <p>Check back soon for upcoming digital products and courses.</p>
+          </div>
+        ) : (
+          items.map((p) => <ProductCard product={p} />)
+        )}
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="product-categories">
+    <div class="container">
+      <div class="section-header reveal">
+        <div>
+          <span class="eyebrow">Taxonomy</span>
+          <h2 class="section-title">Product Categories</h2>
+        </div>
+        <p class="section-subtitle">
+          Explore our catalog across recorded education, interface systems, static templates, and studio playbooks.
+        </p>
+      </div>
+      <div id="categories-grid" class="categories-grid">
+        {productCategories.map((cat) => (
+          <article class="category-tile reveal">
+            <div>
+              <span class="category-num">{cat.index} // DOMAIN</span>
+              <h3 class="category-name" style="margin-top: 0.75rem;">{cat.name}</h3>
+              <p class="category-info">{cat.description}</p>
+            </div>
+            <a href={`/products/?category=${encodeURIComponent(cat.filterValue)}`} class="category-link">
+              Browse {cat.name} &rarr;
+            </a>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="studio-intro">
+    <div class="container split-grid">
+      <div class="reveal">
+        <span class="eyebrow">About JM Prime (Joy Misil Prime)</span>
+        <h2 class="section-title" style="margin-bottom: 1.5rem;">Crafted at the Intersection of Code, Design, and Education.</h2>
+        <p class="editorial-statement">
+          JM Prime, also written as Joy Misil Prime, operates as an independent creative technology studio dedicated to building enduring digital products and structured knowledge systems.
+        </p>
+        <p class="editorial-copy">
+          While our inaugural commercial releases focus on in-depth recorded online courses, our broader mandate spans custom software architecture, design systems, and strategic technical consulting for ambitious teams.
+        </p>
+        <a href="/about/" class="btn btn-secondary">Read Studio Philosophy</a>
+      </div>
+      <div class="pillars-grid reveal">
+        <div class="pillar-card"><h3>Precision Engineering</h3><p>Every interface and codebase is structured for clarity, speed, and long-term maintainability without unnecessary bloat.</p></div>
+        <div class="pillar-card"><h3>Applied Education</h3><p>Our recorded courses distill real-world studio workflows into rigorous, practical modules you can apply immediately.</p></div>
+        <div class="pillar-card"><h3>Editorial Restraint</h3><p>We favor strong typography, disciplined grids, and purposeful contrast over fleeting visual trends.</p></div>
+        <div class="pillar-card"><h3>Modular Ownership</h3><p>From UI kits to static architectures, our products are designed to integrate cleanly into your existing stack.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="services-overview">
+    <div class="container">
+      <div class="section-header reveal">
+        <div>
+          <span class="eyebrow">Capabilities</span>
+          <h2 class="section-title">JM Prime Studio Services</h2>
+        </div>
+        <p class="section-subtitle">
+          Partnering with founders, educators, and organizations to architect high-impact digital platforms.
+        </p>
+      </div>
+      <div id="services-grid" class="services-grid">
+        {studioServices.map((srv) => (
+          <article class="service-card reveal">
+            <div>
+              <div class="service-symbol" aria-hidden="true">{srv.symbol}</div>
+              <h3 class="service-title" style="margin-top: 1.35rem;">{srv.title}</h3>
+              <p class="service-desc">{srv.description}</p>
+            </div>
+            <div class="service-tags">
+              {srv.tags.map((t) => <span class="service-tag">{t}</span>)}
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="border-bottom: none;">
+    <div class="container">
+      <div class="cta-box reveal">
+        <div class="cta-copy">
+          <span class="eyebrow">Next Step</span>
+          <h2>Ready to Upgrade Your Craft or Launch a Digital Initiative?</h2>
+          <p class="section-subtitle">
+            Browse our recorded courses and digital tools, or connect directly with our studio to discuss a custom engagement.
+          </p>
+        </div>
+        <div class="hero-cta-group">
+          <a href="/products/" class="btn btn-primary">Explore Products</a>
+          <a href="/contact/" class="btn btn-secondary">Start a Conversation</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</Layout>

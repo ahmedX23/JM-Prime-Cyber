@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500" fill="none">
+  <rect width="800" height="500" fill="#0b0d10"/>
+  
+  <rect x="40" y="40" width="720" height="420" stroke="#2a3241" stroke-width="2"/>
+  <rect x="80" y="80" width="640" height="44" fill="#151921"/>
+  <rect x="100" y="96" width="12" height="12" fill="#38bdf8"/>
+  <rect x="124" y="96" width="12" height="12" fill="#f4f6fa"/>
+  <rect x="148" y="96" width="12" height="12" fill="#2a3241"/>
+  <line x1="120" y1="180" x2="480" y2="180" stroke="#38bdf8" stroke-width="4"/>
+  <line x1="120" y1="220" x2="620" y2="220" stroke="#f4f6fa" stroke-width="3"/>
+  <line x1="160" y1="260" x2="540" y2="260" stroke="#151921" stroke-width="4"/>
+  <line x1="160" y1="300" x2="420" y2="300" stroke="#2a3241" stroke-width="3"/>
+  <rect x="120" y="350" width="220" height="60" stroke="#38bdf8" stroke-width="2"/>
+  <text x="148" y="387" fill="#38bdf8" font-family="monospace" font-size="18">VANILLA JS CORE</text>
+
+</svg>

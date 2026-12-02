@@ -1,0 +1,128 @@
+---
+import Layout from "../layouts/Layout.astro";
+import ProductCard from "../components/ProductCard.astro";
+import { publishedProducts, priceNumber, SITE_URL } from "../data/site.mjs";
+
+const categories = ["All", ...new Set(publishedProducts.map((p) => p.category))];
+const itemList = {
+  "@context": "https://schema.org",
+  "@type": "ItemList",
+  itemListElement: publishedProducts.map((p, i) => ({
+    "@type": "ListItem",
+    position: i + 1,
+    item: {
+      "@type": "Product",
+      name: p.title,
+      description: p.description,
+      category: p.category,
+      image: new URL(p.image, SITE_URL).href,
+      url: p.url,
+      brand: { "@type": "Brand", name: "JM PRIME" },
+      offers: {
+        "@type": "Offer",
+        price: priceNumber(p.price),
+        priceCurrency: "BDT",
+        url: p.url,
+        availability: "https://schema.org/InStock",
+      },
+    },
+  })),
+};
+---
+<Layout
+  title="JM Prime Products — Courses, UI Kits & Templates"
+  description="Browse JM Prime (Joy Misil Prime) recorded courses, UI kits, templates and studio resources for web developers and designers."
+  page="products"
+  path="/products/"
+  jsonLd={[itemList]}
+>
+  <section class="page-hero">
+    <div class="container">
+      <span class="eyebrow">Digital Catalog</span>
+      <h1 class="page-title">Courses, Systems &amp; Digital Products</h1>
+      <p class="section-subtitle">
+        Curated recorded courses, architectural UI kits, and developer resources. Select any release to view full curriculum details and external enrollment options.
+      </p>
+    </div>
+  </section>
+
+  <section class="section" style="border-bottom: none;">
+    <div class="container">
+      <div class="catalog-controls" role="region" aria-label="Filter and search products">
+        <div id="category-filters" class="filter-tabs" role="group" aria-label="Product categories">
+          {categories.map((cat) => (
+            <button
+              type="button"
+              class={`filter-btn ${cat === "All" ? "active" : ""}`}
+              data-filter={cat}
+              aria-pressed={cat === "All" ? "true" : "false"}
+            >{cat}</button>
+          ))}
+        </div>
+        <div class="search-box">
+          <label for="product-search" class="skip-link">Search products</label>
+          <input type="search" id="product-search" class="search-input" placeholder="Search courses, kits, templates..." autocomplete="off" />
+        </div>
+      </div>
+
+      <div id="catalog-products-grid" class="products-grid" aria-live="polite">
+        {publishedProducts.map((p) => <ProductCard product={p} />)}
+      </div>
+      <div id="catalog-empty" class="empty-state" hidden>
+        <h3>No Matching Products Found</h3>
+        <p>No digital products matched your current filter or search query.</p>
+        <button type="button" class="btn btn-primary btn-sm" id="reset-catalog-btn">Reset Filters</button>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    // Enhancement only: every product is already in the server-rendered HTML.
+    const filterWrap = document.getElementById("category-filters");
+    const search = document.getElementById("product-search");
+    const cards = [...document.querySelectorAll("#catalog-products-grid .product-card")];
+    const empty = document.getElementById("catalog-empty");
+    const reset = document.getElementById("reset-catalog-btn");
+    const buttons = [...document.querySelectorAll(".filter-btn")];
+
+    const params = new URLSearchParams(location.search);
+    let active = params.get("category") || "All";
+    if (!buttons.some((b) => b.dataset.filter === active)) active = "All";
+    let query = "";
+
+    function apply() {
+      let shown = 0;
+      cards.forEach((card) => {
+        const ok =
+          (active === "All" || card.dataset.category === active) &&
+          (!query || card.dataset.search.includes(query));
+        card.hidden = !ok;
+        if (ok) shown++;
+      });
+      empty.hidden = shown > 0;
+      buttons.forEach((b) => {
+        const on = b.dataset.filter === active;
+        b.classList.toggle("active", on);
+        b.setAttribute("aria-pressed", String(on));
+      });
+    }
+
+    filterWrap.addEventListener("click", (e) => {
+      const btn = e.target.closest(".filter-btn");
+      if (!btn) return;
+      active = btn.dataset.filter;
+      apply();
+    });
+    search.addEventListener("input", (e) => {
+      query = e.target.value.trim().toLowerCase();
+      apply();
+    });
+    reset.addEventListener("click", () => {
+      active = "All";
+      query = "";
+      search.value = "";
+      apply();
+    });
+    apply();
+  </script>
+</Layout>
